@@ -1,0 +1,83 @@
+  .fire {
+    background-color: #FF9C54;
+  }
+  
+  .water {
+    background-color: #4E90D5;
+  }
+  
+  .grass {
+    background-color: #6CB54A;
+  }
+  
+  .electric {
+    background-color: #FFD23F;
+  }
+  
+  .ice {
+    background-color: #6DD3F5;
+  }
+  
+  .fighting {
+    background-color: #B95948;
+  }
+  
+  .poison {
+    background-color: #A25C9F;
+  }
+  
+  .ground {
+    background-color: #D97746;
+  }
+  
+  .flying {
+    background-color: #A1BBEC;
+  }
+  
+  .psychic {
+    background-color: #F87C7A;
+  }
+  
+  .bug {
+    background-color: #92BC2C;
+  }
+  
+  .rock {
+    background-color: #C8B58E;
+  }
+  
+  .ghost {
+    background-color: #5F6DBC;
+  }
+  
+  .dragon {
+    background-color: #6F35FC;
+  }
+  
+  .dark {
+    background-color: #5A504B;
+  }
+  
+  .steel {
+    background-color: #5C756E;
+  }
+  
+  .fairy {
+    background-color: #EC8FEF;
+  }
+
+  .normal{
+    background-color: #cbcbc9;
+  }
+
+  .demo{
+    animation: tilt-shaking 0.2s linear 0s 3;
+  }
+
+  @keyframes tilt-shaking {
+    0% { transform: translateX(0) }
+ 25% { transform: translateX(3px) }
+ 50% { transform: translateX(-3px) }
+ 75% { transform: translateX(3px) }
+ 100% { transform: translateX(0) }
+  }

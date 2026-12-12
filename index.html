@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <!-- Configuración básica -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- Título y descripción -->
+    <title>Randokémon</title>
+    <meta name="description" content="Un juego de combates aleatorios de Pokémon. ¡Échate unos combates!" />
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="icon.ico" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://randokemon.pages.dev/" />
+    <meta property="og:title" content="Randokémon" />
+    <meta property="og:description" content="Un juego de combates aleatorios de Pokémon. ¡Échate unos combates!" />
+    <meta property="og:image" content="https://randokemon.pages.dev/og_card.png" />
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Randokémon" />
+    <meta name="twitter:description" content="Un juego de combates aleatorios de Pokémon. ¡Échate unos combates!" />
+    <meta name="twitter:image" content="https://randokemon.pages.dev/og_card.png" />
+    
+    <!-- Web App -->
+    <meta name="application-name" content="Randokémon" />
+    <meta name="theme-color" content="#2222e4" />
+    
+    <!-- SEO y Rendimiento -->
+    <meta name="robots" content="index, follow" />
+  </head>
+  <body>
+    <header class="header">
+      <h1 class="title">Randokémon</h1>
+      <div id="volume" class="volume">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="36"
+          height="36"
+          viewBox="0 0 24 24"
+          style="fill: #313973"
+        >
+          <path
+            d="M4 17h2.697l5.748 3.832a1.004 1.004 0 0 0 1.027.05A1 1 0 0 0 14 20V4a1 1 0 0 0-1.554-.832L6.697 7H4c-1.103 0-2 .897-2 2v6c0 1.103.897 2 2 2zm0-8h3c.033 0 .061-.016.093-.019a1.027 1.027 0 0 0 .379-.116c.026-.014.057-.017.082-.033L12 5.868v12.264l-4.445-2.964c-.025-.018-.056-.02-.082-.033a.977.977 0 0 0-.382-.116C7.059 15.016 7.032 15 7 15H4V9z"
+          ></path>
+        </svg>
+        <span id="wave1" class="wave1"></span>
+        <span id="wave2" class="wave2"></span>
+      </div>
+    </header>
+    <div id="container" class="container flex-center">
+      <div class="pantalla">
+        <div class="pantalla_enemigo">
+          <div class="stats_enemigo">
+            <div class="hud_enemigo">
+              <p id="pokemon_enemigo_nombre" class="nombre tracking-in-expand">
+                &nbsp;
+              </p>
+              <div class="container_vida_enemigo">
+                <div class="barra_vida">
+                  <div class="vida"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pokemon_enemigo flex-center">
+            <img
+              id="pokemon_enemigo_sprite"
+              src=""
+              class="sprite sprite-hidden"
+              draggable="false"
+            />
+          </div>
+        </div>
+        <div class="pantalla_jugador">
+          <div class="pokemon_jugador flex-center">
+            <img
+              id="pokemon_jugador_sprite"
+              src=""
+              class="sprite sprite-hidden"
+              draggable="false"
+            />
+          </div>
+          <div class="stats_jugador">
+            <div class="hud_enemigo">
+              <p
+                id="pokemon_jugador_nombre"
+                class="nombre alinear_derecha tracking-in-expand"
+              >
+                &nbsp;
+              </p>
+              <div class="container_vida_jugador">
+                <div class="barra_vida">
+                  <div class="vida"></div>
+                </div>
+                <div class="hp_jugador">
+                  <span id="vida_jugador"></span>
+                  <span>/</span>
+                  <span id="vida_jugador_maxima"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pantalla-footer">
+          <div class="pantalla-texto">
+            <img
+              src="/icon.svg"
+              />
+            <p id="texto-pantalla" class="texto-pantalla"></p>
+          </div>
+        </div>
+        <div id="special_attack_enemy" class="hidden special_attack_container">
+          <img
+            src=""
+            class="special_attack_arriba"
+          />
+          <img
+            src=""
+            class="special_attack_abajo"
+          />
+        </div>
+        <div id="special_attack_player" class="hidden special_attack_container">
+          <img
+            src=""
+            class="special_attack_arriba"
+          />
+          <img
+            src=""
+            class="special_attack_abajo"
+          />
+        </div>
+      </div>
+      <div id="menu_movimientos" class="pantalla slide-out hidden">
+        <header class="menu_movimientos_header">
+          <h2 class="nombre">movimientos</h2>
+          <button id="cerrar_menu_movimientos" class="close-button">
+            <img src="/close.svg" />
+          </button>
+        </header>
+        <div class="menu_movimientos_body">
+          <!--generar por código>-->
+        </div>
+      </div>
+
+      <div class="controles">
+        <button id="luchar" class="btn">Luchar</button>
+        <button id="huir" class="btn">Huir</button>
+      </div>
+      <div class="pokeball_orbit_container">
+        <div class="spin">
+          <div class="pokeball pokeball-1 flex-center orbitar">
+            <div class="pokeball_boton"></div>
+          </div>
+        </div>
+        <div class="spin">
+          <div class="pokeball pokeball-2 flex-center orbitar2">
+            <div class="pokeball_boton"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="frame"></div>
+    <audio
+      id="audio"
+      src="/audio/music/theme.mp3"
+      type="audio/mpeg"
+    ></audio>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

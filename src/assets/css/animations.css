@@ -1,0 +1,1231 @@
+/* Animación para que el sprite del jugador entre desde la izquierda */
+@keyframes slide-in-left {
+  0% {
+    transform: translate(-100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in-right {
+  0% {
+    transform: translate(100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(0);
+    opacity: 1;
+  }
+}
+
+.slide-in-left {
+  animation: slide-in-left 0.8s ease-out forwards;
+}
+
+.slide-in-right {
+  animation: slide-in-right 0.8s ease-out forwards;
+}
+
+.tracking-in-expand {
+  -webkit-animation: tracking-in-expand 0.7s cubic-bezier(0.215, 0.61, 0.355, 1)
+    both;
+  animation: tracking-in-expand 0.7s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
+
+@keyframes slide-right {
+  0% {
+    transform: translateX(calc(-1 * var(--margin-left-menu)));
+  }
+  100% {
+    transform: translateX(var(--width-menu));
+  }
+}
+
+@keyframes slide-up {
+  0% {
+    transform: translateY(100%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.slide-in {
+  animation: slide-right 0.5s cubic-bezier(0.55, 0.06, 0.68, 0.19) both;
+
+  @media (width < 800px) {
+    animation: slide-up 0.5s cubic-bezier(0.55, 0.06, 0.68, 0.19) both;
+  }
+}
+
+@keyframes slide-left {
+  0% {
+    transform: translateX(var(--width-menu));
+  }
+  100% {
+    transform: translateX(calc(-1 * var(--margin-left-menu)));
+  }
+}
+
+@keyframes slide-down {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+.slide-out {
+  animation: slide-left 0.5s cubic-bezier(0.55, 0.06, 0.68, 0.19) both;
+
+  @media (width < 800px) {
+    animation: slide-down 0.5s cubic-bezier(0.55, 0.06, 0.68, 0.19) both;
+  }
+}
+
+@-webkit-keyframes tracking-in-expand {
+  0% {
+    letter-spacing: -0.5em;
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes tracking-in-expand {
+  0% {
+    letter-spacing: -0.5em;
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.spinner {
+  animation: spin 0.8s cubic-bezier(0.18, 0.89, 0.32, 1.28) infinite;
+}
+
+.spin {
+  animation: spin 8s linear infinite;
+}
+
+.orbitar {
+  animation: orbit 22s linear infinite;
+}
+.orbitar2 {
+  animation: orbit2 18s linear infinite;
+}
+
+@keyframes orbit {
+  from {
+    transform: rotate(0deg) translateX(80px) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(80px) rotate(-360deg);
+  }
+}
+@keyframes orbit2 {
+  from {
+    transform: rotate(0deg) translateX(-45px) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(-45px) rotate(-360deg);
+  }
+}
+
+@keyframes spin {
+  0% {
+    -webkit-transform: rotate(0deg);
+  }
+  100% {
+    -webkit-transform: rotate(360deg);
+  }
+}
+
+.swirl-in-fwd {
+  -webkit-animation: swirl-in-fwd 0.6s ease-out both;
+  animation: swirl-in-fwd 0.6s ease-out both;
+}
+
+@-webkit-keyframes swirl-in-fwd {
+  0% {
+    -webkit-transform: rotate(-540deg) scale(0);
+    transform: rotate(-540deg) scale(0);
+    opacity: 0;
+  }
+  100% {
+    -webkit-transform: rotate(0) scale(1);
+    transform: rotate(0) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes swirl-in-fwd {
+  0% {
+    -webkit-transform: rotate(-540deg) scale(0);
+    transform: rotate(-540deg) scale(0);
+    opacity: 0;
+  }
+  100% {
+    -webkit-transform: rotate(0) scale(1);
+    transform: rotate(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.wave1 {
+  animation: sonido 0.6s ease-out both infinite;
+}
+
+.wave2 {
+  animation: sonido 0.9s ease-out both infinite;
+}
+
+.mute1 {
+  animation: none;
+}
+
+.mute2 {
+  animation: none;
+}
+
+@keyframes sonido {
+  0% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+  100% {
+    transform: translateX(0px);
+  }
+}
+
+.special_attack_player_animation {
+  -webkit-animation: special_attack_player_keyframes 0.25s linear 12 both;
+  animation: special_attack_player_keyframes 0.25s linear 4 both;
+
+  @media (width < 800px) {
+    -webkit-animation: special_attack_player_keyframes 0.25s linear 12 both;
+    animation: special_attack_player_keyframes 0.25s linear 4 both;
+  }
+}
+
+.special_attack_enemy_animation {
+  -webkit-animation: special_attack_enemy_keyframes 0.25s linear 12 both;
+  animation: special_attack_enemy_keyframes 0.25s linear 4 both;
+}
+
+@-webkit-keyframes special_attack_player_keyframes {
+  0% {
+    -webkit-transform: translate(0) scale(1) rotate(329deg) translateX(0);
+    transform: translate(0) scale(1) rotate(329deg) translateX(0);
+  }
+  20% {
+    -webkit-transform: translate(-2px, 2px) scale(1) rotate(331deg)
+      translateX(30px);
+    transform: translate(-2px, 2px) scale(1) rotate(331deg) translateX(30px);
+  }
+  40% {
+    -webkit-transform: translate(-2px, -2px) scale(1) rotate(329deg)
+      translateX(10px);
+    transform: translate(-2px, -2px) scale(1) rotate(329deg) translateX(10px);
+  }
+  60% {
+    -webkit-transform: translate(2px, 2px) scale(1) rotate(331deg)
+      translateX(30px);
+    transform: translate(2px, 2px) scale(1) rotate(331deg) translateX(30px);
+  }
+  80% {
+    -webkit-transform: translate(2px, -2px) scale(1) rotate(329deg);
+    transform: translate(2px, -2px) scale(1) rotate(329deg);
+  }
+  100% {
+    -webkit-transform: translate(0) scale(1) rotate(331deg) translateX(0);
+    transform: translate(0) scale(1) rotate(331deg) translateX(0);
+  }
+  0% {
+    opacity: 0.7;
+  }
+  10% {
+    opacity: 0.7;
+  }
+  10.1% {
+    opacity: 1;
+  }
+  10.2% {
+    opacity: 0.7;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  20.1% {
+    opacity: 1;
+  }
+  20.6% {
+    opacity: 0.7;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  30.1% {
+    opacity: 1;
+  }
+  30.5% {
+    opacity: 1;
+  }
+  30.6% {
+    opacity: 0.7;
+  }
+  45% {
+    opacity: 0.7;
+  }
+  45.1% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  55.1% {
+    opacity: 0.7;
+  }
+  57% {
+    opacity: 0.7;
+  }
+  57.1% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  60.1% {
+    opacity: 0.7;
+  }
+  65% {
+    opacity: 0.7;
+  }
+  65.1% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  75.1% {
+    opacity: 0.7;
+  }
+  77% {
+    opacity: 0.7;
+  }
+  77.1% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  85.1% {
+    opacity: 0.7;
+  }
+  86% {
+    opacity: 0.7;
+  }
+  86.1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes special_attack_player_keyframes {
+  0% {
+    -webkit-transform: translate(0) scale(1) rotate(329deg) translateX(0);
+    transform: translate(0) scale(1) rotate(329deg) translateX(0);
+  }
+  20% {
+    -webkit-transform: translate(-2px, 2px) scale(1) rotate(331deg)
+      translateX(30px);
+    transform: translate(-2px, 2px) scale(1) rotate(331deg) translateX(30px);
+  }
+  40% {
+    -webkit-transform: translate(-2px, -2px) scale(1) rotate(329deg)
+      translateX(10px);
+    transform: translate(-2px, -2px) scale(1) rotate(329deg) translateX(10px);
+  }
+  60% {
+    -webkit-transform: translate(2px, 2px) scale(1) rotate(331deg)
+      translateX(30px);
+    transform: translate(2px, 2px) scale(1) rotate(331deg) translateX(30px);
+  }
+  80% {
+    -webkit-transform: translate(2px, -2px) scale(1) rotate(329deg);
+    transform: translate(2px, -2px) scale(1) rotate(329deg);
+  }
+  100% {
+    -webkit-transform: translate(0) scale(1) rotate(331deg) translateX(0);
+    transform: translate(0) scale(1) rotate(331deg) translateX(0);
+  }
+
+  0% {
+    opacity: 0.7;
+  }
+  10% {
+    opacity: 0.7;
+  }
+  10.1% {
+    opacity: 1;
+  }
+  10.2% {
+    opacity: 0.7;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  20.1% {
+    opacity: 1;
+  }
+  20.6% {
+    opacity: 0.7;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  30.1% {
+    opacity: 1;
+  }
+  30.5% {
+    opacity: 1;
+  }
+  30.6% {
+    opacity: 0.7;
+  }
+  45% {
+    opacity: 0.7;
+  }
+  45.1% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  55.1% {
+    opacity: 0.7;
+  }
+  57% {
+    opacity: 0.7;
+  }
+  57.1% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  60.1% {
+    opacity: 0.7;
+  }
+  65% {
+    opacity: 0.7;
+  }
+  65.1% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  75.1% {
+    opacity: 0.7;
+  }
+  77% {
+    opacity: 0.7;
+  }
+  77.1% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  85.1% {
+    opacity: 0.7;
+  }
+  86% {
+    opacity: 0.7;
+  }
+  86.1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@-webkit-keyframes special_attack_enemy_keyframes {
+  0% {
+    -webkit-transform: translate(0) scale(1) rotate(150deg) translateX(0);
+    transform: translate(0) scale(1) rotate(150deg) translateX(0);
+  }
+  20% {
+    -webkit-transform: translate(-2px, 2px) scale(1) rotate(152deg)
+      translateX(30px);
+    transform: translate(-2px, 2px) scale(1) rotate(152deg) translateX(30px);
+  }
+  40% {
+    -webkit-transform: translate(-2px, -2px) scale(1) rotate(150deg)
+      translateX(10px);
+    transform: translate(-2px, -2px) scale(1) rotate(150deg) translateX(10px);
+  }
+  60% {
+    -webkit-transform: translate(2px, 2px) scale(1) rotate(152deg)
+      translateX(30px);
+    transform: translate(2px, 2px) scale(1) rotate(152deg) translateX(30px);
+  }
+  80% {
+    -webkit-transform: translate(2px, -2px) scale(1) rotate(150deg);
+    transform: translate(2px, -2px) scale(1) rotate(150deg);
+  }
+  100% {
+    -webkit-transform: translate(0) scale(1) rotate(152deg) translateX(0);
+    transform: translate(0) scale(1) rotate(152deg) translateX(0);
+  }
+  0% {
+    opacity: 0.7;
+  }
+  10% {
+    opacity: 0.7;
+  }
+  10.1% {
+    opacity: 1;
+  }
+  10.2% {
+    opacity: 0.7;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  20.1% {
+    opacity: 1;
+  }
+  20.6% {
+    opacity: 0.7;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  30.1% {
+    opacity: 1;
+  }
+  30.5% {
+    opacity: 1;
+  }
+  30.6% {
+    opacity: 0.7;
+  }
+  45% {
+    opacity: 0.7;
+  }
+  45.1% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  55.1% {
+    opacity: 0.7;
+  }
+  57% {
+    opacity: 0.7;
+  }
+  57.1% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  60.1% {
+    opacity: 0.7;
+  }
+  65% {
+    opacity: 0.7;
+  }
+  65.1% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  75.1% {
+    opacity: 0.7;
+  }
+  77% {
+    opacity: 0.7;
+  }
+  77.1% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  85.1% {
+    opacity: 0.7;
+  }
+  86% {
+    opacity: 0.7;
+  }
+  86.1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes special_attack_enemy_keyframes {
+  0% {
+    -webkit-transform: translate(0) scale(1) rotate(150deg) translateX(0);
+    transform: translate(0) scale(1) rotate(150deg) translateX(0);
+  }
+  20% {
+    -webkit-transform: translate(-2px, 2px) scale(1) rotate(152deg)
+      translateX(30px);
+    transform: translate(-2px, 2px) scale(1) rotate(152deg) translateX(30px);
+  }
+  40% {
+    -webkit-transform: translate(-2px, -2px) scale(1) rotate(150deg)
+      translateX(10px);
+    transform: translate(-2px, -2px) scale(1) rotate(150deg) translateX(10px);
+  }
+  60% {
+    -webkit-transform: translate(2px, 2px) scale(1) rotate(152deg)
+      translateX(30px);
+    transform: translate(2px, 2px) scale(1) rotate(152deg) translateX(30px);
+  }
+  80% {
+    -webkit-transform: translate(2px, -2px) scale(1) rotate(150deg);
+    transform: translate(2px, -2px) scale(1) rotate(150deg);
+  }
+  100% {
+    -webkit-transform: translate(0) scale(1) rotate(152deg) translateX(0);
+    transform: translate(0) scale(1) rotate(152deg) translateX(0);
+  }
+  0% {
+    opacity: 0.7;
+  }
+  10% {
+    opacity: 0.7;
+  }
+  10.1% {
+    opacity: 1;
+  }
+  10.2% {
+    opacity: 0.7;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  20.1% {
+    opacity: 1;
+  }
+  20.6% {
+    opacity: 0.7;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  30.1% {
+    opacity: 1;
+  }
+  30.5% {
+    opacity: 1;
+  }
+  30.6% {
+    opacity: 0.7;
+  }
+  45% {
+    opacity: 0.7;
+  }
+  45.1% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  55.1% {
+    opacity: 0.7;
+  }
+  57% {
+    opacity: 0.7;
+  }
+  57.1% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  60.1% {
+    opacity: 0.7;
+  }
+  65% {
+    opacity: 0.7;
+  }
+  65.1% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  75.1% {
+    opacity: 0.7;
+  }
+  77% {
+    opacity: 0.7;
+  }
+  77.1% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  85.1% {
+    opacity: 0.7;
+  }
+  86% {
+    opacity: 0.7;
+  }
+  86.1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.recive_dmg {
+  -webkit-animation: recive_dmg 0.25s infinite both;
+  animation: recive_dmg 0.1s 4 both;
+}
+
+.attack_animation {
+  animation: attack_animation 0.3s ease-in-out;
+}
+
+@keyframes attack_animation {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(10px); /* Mueve el sprite 10px hacia adelante */
+  }
+  100% {
+    transform: translateX(0); /* Vuelve a la posición original */
+  }
+}
+
+@-webkit-keyframes special_attack {
+  0% {
+    -webkit-transform: translate(0) scale(1) rotate(329deg) translateX(0);
+    transform: translate(0) scale(1) rotate(329deg) translateX(0);
+  }
+  20% {
+    -webkit-transform: translate(-2px, 2px) scale(1) rotate(331deg)
+      translateX(30px);
+    transform: translate(-2px, 2px) scale(1) rotate(331deg) translateX(30px);
+  }
+  40% {
+    -webkit-transform: translate(-2px, -2px) scale(1) rotate(329deg)
+      translateX(10px);
+    transform: translate(-2px, -2px) scale(1) rotate(329deg) translateX(10px);
+  }
+  60% {
+    -webkit-transform: translate(2px, 2px) scale(1) rotate(331deg)
+      translateX(30px);
+    transform: translate(2px, 2px) scale(1) rotate(331deg) translateX(30px);
+  }
+  80% {
+    -webkit-transform: translate(2px, -2px) scale(1) rotate(329deg);
+    transform: translate(2px, -2px) scale(1) rotate(329deg);
+  }
+  100% {
+    -webkit-transform: translate(0) scale(1) rotate(331deg) translateX(0);
+    transform: translate(0) scale(1) rotate(331deg) translateX(0);
+  }
+  0% {
+    opacity: 0.7;
+  }
+  10% {
+    opacity: 0.7;
+  }
+  10.1% {
+    opacity: 1;
+  }
+  10.2% {
+    opacity: 0.7;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  20.1% {
+    opacity: 1;
+  }
+  20.6% {
+    opacity: 0.7;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  30.1% {
+    opacity: 1;
+  }
+  30.5% {
+    opacity: 1;
+  }
+  30.6% {
+    opacity: 0.7;
+  }
+  45% {
+    opacity: 0.7;
+  }
+  45.1% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  55.1% {
+    opacity: 0.7;
+  }
+  57% {
+    opacity: 0.7;
+  }
+  57.1% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  60.1% {
+    opacity: 0.7;
+  }
+  65% {
+    opacity: 0.7;
+  }
+  65.1% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  75.1% {
+    opacity: 0.7;
+  }
+  77% {
+    opacity: 0.7;
+  }
+  77.1% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  85.1% {
+    opacity: 0.7;
+  }
+  86% {
+    opacity: 0.7;
+  }
+  86.1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes special_attack {
+  0% {
+    -webkit-transform: translate(0) scale(1) rotate(329deg) translateX(0);
+    transform: translate(0) scale(1) rotate(329deg) translateX(0);
+  }
+  20% {
+    -webkit-transform: translate(-2px, 2px) scale(1) rotate(331deg)
+      translateX(30px);
+    transform: translate(-2px, 2px) scale(1) rotate(331deg) translateX(30px);
+  }
+  40% {
+    -webkit-transform: translate(-2px, -2px) scale(1) rotate(329deg)
+      translateX(10px);
+    transform: translate(-2px, -2px) scale(1) rotate(329deg) translateX(10px);
+  }
+  60% {
+    -webkit-transform: translate(2px, 2px) scale(1) rotate(331deg)
+      translateX(30px);
+    transform: translate(2px, 2px) scale(1) rotate(331deg) translateX(30px);
+  }
+  80% {
+    -webkit-transform: translate(2px, -2px) scale(1) rotate(329deg);
+    transform: translate(2px, -2px) scale(1) rotate(329deg);
+  }
+  100% {
+    -webkit-transform: translate(0) scale(1) rotate(331deg) translateX(0);
+    transform: translate(0) scale(1) rotate(331deg) translateX(0);
+  }
+
+  0% {
+    opacity: 0.7;
+  }
+  10% {
+    opacity: 0.7;
+  }
+  10.1% {
+    opacity: 1;
+  }
+  10.2% {
+    opacity: 0.7;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  20.1% {
+    opacity: 1;
+  }
+  20.6% {
+    opacity: 0.7;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  30.1% {
+    opacity: 1;
+  }
+  30.5% {
+    opacity: 1;
+  }
+  30.6% {
+    opacity: 0.7;
+  }
+  45% {
+    opacity: 0.7;
+  }
+  45.1% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  55.1% {
+    opacity: 0.7;
+  }
+  57% {
+    opacity: 0.7;
+  }
+  57.1% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  60.1% {
+    opacity: 0.7;
+  }
+  65% {
+    opacity: 0.7;
+  }
+  65.1% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  75.1% {
+    opacity: 0.7;
+  }
+  77% {
+    opacity: 0.7;
+  }
+  77.1% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  85.1% {
+    opacity: 0.7;
+  }
+  86% {
+    opacity: 0.7;
+  }
+  86.1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes recive_dmg {
+  /**ANIMACION RECIBIR DAÑO**/
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes slide-down-scale-out {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(60%) scale(0);
+    opacity: 0;
+  }
+}
+
+.slide-down-scale-out {
+  animation: slide-down-scale-out 1s forwards; /* 1 segundo de duración, mantiene el estado final */
+}
+
+@-webkit-keyframes flicker {
+  0% {
+    opacity: 0.7;
+  }
+  10% {
+    opacity: 0.7;
+  }
+  10.1% {
+    opacity: 1;
+  }
+  10.2% {
+    opacity: 0.7;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  20.1% {
+    opacity: 1;
+  }
+  20.6% {
+    opacity: 0.7;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  30.1% {
+    opacity: 1;
+  }
+  30.5% {
+    opacity: 1;
+  }
+  30.6% {
+    opacity: 0.7;
+  }
+  45% {
+    opacity: 0.7;
+  }
+  45.1% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  55.1% {
+    opacity: 0.7;
+  }
+  57% {
+    opacity: 0.7;
+  }
+  57.1% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  60.1% {
+    opacity: 0.7;
+  }
+  65% {
+    opacity: 0.7;
+  }
+  65.1% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  75.1% {
+    opacity: 0.7;
+  }
+  77% {
+    opacity: 0.7;
+  }
+  77.1% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  85.1% {
+    opacity: 0.7;
+  }
+  86% {
+    opacity: 0.7;
+  }
+  86.1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes flicker {
+  0% {
+    opacity: 0.7;
+  }
+  10% {
+    opacity: 0.7;
+  }
+  10.1% {
+    opacity: 1;
+  }
+  10.2% {
+    opacity: 0.7;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  20.1% {
+    opacity: 1;
+  }
+  20.6% {
+    opacity: 0.7;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  30.1% {
+    opacity: 1;
+  }
+  30.5% {
+    opacity: 1;
+  }
+  30.6% {
+    opacity: 0.7;
+  }
+  45% {
+    opacity: 0.7;
+  }
+  45.1% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  55.1% {
+    opacity: 0.7;
+  }
+  57% {
+    opacity: 0.7;
+  }
+  57.1% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  60.1% {
+    opacity: 0.7;
+  }
+  65% {
+    opacity: 0.7;
+  }
+  65.1% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  75.1% {
+    opacity: 0.7;
+  }
+  77% {
+    opacity: 0.7;
+  }
+  77.1% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  85.1% {
+    opacity: 0.7;
+  }
+  86% {
+    opacity: 0.7;
+  }
+  86.1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.flicker-in-1 {
+  -webkit-animation: flicker 2s linear both;
+  animation: flicker 2s linear both;
+}
+
+.fade-out {
+  -webkit-animation: fade-out 1s ease-out both;
+  animation: fade-out 1s ease-out both;
+}
+
+@-webkit-keyframes fade-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
