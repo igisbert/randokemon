@@ -14,11 +14,18 @@ import { ejecutarTurno } from './src/assets/js/battle.js';
 
 // --- Initialization ---
 export const iniciar = async () => {
-  const pokemonData = await getPokemon();
-  setJugador(new Pokemon(pokemonData[0]));
-  setEnemigo(new Pokemon(pokemonData[1]));
-  await setupUIForBattle();
-  SetAttacksToMenu(getJugador().movimientos, ejecutarTurno);
+  animarTexto('Buscando Pokémon...', 25);
+  try {
+    const pokemonData = await getPokemon();
+    setJugador(new Pokemon(pokemonData[0]));
+    setEnemigo(new Pokemon(pokemonData[1]));
+    await setupUIForBattle();
+    SetAttacksToMenu(getJugador().movimientos, ejecutarTurno);
+  } catch (error) {
+    console.warn(error);
+    await animarTexto('Sin conexión. Reintentando...');
+    setTimeout(iniciar, 1200);
+  }
 };
 
 // --- Event Listeners ---
@@ -36,7 +43,7 @@ document.getElementById('huir').addEventListener('click', async () => {
     await animarTexto("¡Has huido de la batalla!");
     setIsBattleOver(true);
     toggleControls(false);
-    setTimeout(iniciar, 2000);
+    setTimeout(iniciar, 1200);
   }
 });
 

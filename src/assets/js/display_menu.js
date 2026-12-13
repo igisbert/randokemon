@@ -52,29 +52,22 @@ export function SetAttacksToMenu(moves, onAttackSelected) {
   container.innerHTML = '';
 
   moves.forEach(move => {
-    const button = document.createElement('button');
-    button.classList.add('pokemon-attack');
-    
-    // Deshabilitar el botón si no quedan PP
-    if (move.pp <= 0) {
-      button.disabled = true;
-    }
+    const card = document.createElement('div');
+    card.classList.add('pokemon-attack');
 
-    button.innerHTML = `
-      <div class="attack-type">
-        <div class="type-circle icon ${move.tipo} ${move.tipo_dano === 'physical' ? 'type-type-phisic' : 'type-type-special'}">
-          <span>${tiposPokemon[move.tipo] || '???'} / ${tipoDanoTexto[move.tipo_dano] || '??'}</span>
-        </div>
-        <p class="attack-name">${move.nombre}</p>
-      </div>
-      <div class="attack-details">
-        <p class="attack-power">Potencia: ${move.poder || '??'}</p>
-        <p class="attack-uses">Usos: <span>${move.pp}</span></p>
-      </div>
+    // Botón principal: tocarlo lanza el ataque.
+    const attackButton = document.createElement('button');
+    attackButton.type = 'button';
+    attackButton.classList.add('attack-main');
+    if (move.pp <= 0) attackButton.disabled = true;
+    attackButton.innerHTML = `
+      <span class="attack-name">${move.nombre}</span>
+      <span class="attack-details">
+        <span class="attack-power">Potencia: ${move.poder || '??'}</span>
+        <span class="attack-uses">Usos: <span>${move.pp}</span></span>
+      </span>
     `;
-
-    // Añadimos el listener que llamará al callback con el movimiento seleccionado
-    button.addEventListener('click', () => {
+    attackButton.addEventListener('click', () => {
       onAttackSelected(move);
       // Ocultamos el menú después de seleccionar un ataque
       menu_ataques.classList.add("hidden");
@@ -82,6 +75,46 @@ export function SetAttacksToMenu(moves, onAttackSelected) {
       menu_ataques.classList.add("slide-out");
     });
 
-    container.appendChild(button);
+    // Botón de información: tocarlo muestra el tooltip sin lanzar el ataque.
+    // Pensado para móvil, donde no existe el hover.
+    const infoButton = document.createElement('button');
+    infoButton.type = 'button';
+    infoButton.classList.add(
+      'type-circle',
+      'icon',
+      move.tipo,
+      move.tipo_dano === 'physical' ? 'type-type-phisic' : 'type-type-special'
+    );
+    infoButton.setAttribute(
+      'aria-label',
+      `Ver tipo del movimiento ${move.nombre}`
+    );
+    infoButton.setAttribute('aria-expanded', 'false');
+    infoButton.innerHTML = `
+      <span class="attack-tooltip">
+        ${tiposPokemon[move.tipo] || '???'} / ${tipoDanoTexto[move.tipo_dano] || '??'}<br />
+        Precisión: ${move.precision ?? '??'}
+      </span>
+    `;
+    infoButton.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const alreadyOpen = infoButton.classList.contains('show-tooltip');
+      // Cerrar los demás tooltips abiertos
+      container.querySelectorAll('.icon.show-tooltip').forEach((other) => {
+        other.classList.remove('show-tooltip');
+        other.setAttribute('aria-expanded', 'false');
+      });
+      if (!alreadyOpen) {
+        infoButton.classList.add('show-tooltip');
+        infoButton.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    const row = document.createElement('div');
+    row.classList.add('attack-row');
+    row.append(infoButton, attackButton);
+    card.appendChild(row);
+    container.appendChild(card);
   });
 }

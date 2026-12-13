@@ -10,6 +10,20 @@ const vida_jugador_texto = document.getElementById('vida_jugador');
 const vida_jugador_maxima = document.getElementById('vida_jugador_maxima');
 const barra_vida_jugador = document.querySelector('.stats_jugador .vida');
 const barra_vida_enemigo = document.querySelector('.stats_enemigo .vida');
+const barra_vida_jugador_ghost = document.querySelector('.stats_jugador .vida-ghost');
+const barra_vida_enemigo_ghost = document.querySelector('.stats_enemigo .vida-ghost');
+const pantalla = document.querySelector('.pantalla');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let hpJugadorMostrado = null;
+let hpAnimacionId = null;
+
+const TYPE_COLORS = {
+  normal: '#cbcbc9', fire: '#ff9c54', water: '#4e90d5', electric: '#ffd23f',
+  grass: '#6cb54a', ice: '#6dd3f5', fighting: '#b95948', poison: '#a25c9f',
+  ground: '#d97746', flying: '#a1bbec', psychic: '#f87c7a', bug: '#92bc2c',
+  rock: '#c8b58e', ghost: '#5f6dbc', dragon: '#6f35fc', dark: '#8a7a6a',
+  steel: '#5c756e', fairy: '#ec8fef',
+};
 const special_attack_player = document.getElementById('special_attack_player');
 const special_attack_enemy = document.getElementById('special_attack_enemy');
 const texto_pantalla = document.getElementById('texto-pantalla');
@@ -19,7 +33,7 @@ const controles = document.querySelector('.controles');
 
 // --- UI Control ---
 
-let typingTimeout;
+let typingState = null;
 
 /**
  * Anima el texto en la pantalla letra por letra.
@@ -27,24 +41,41 @@ let typingTimeout;
  * @param {number} delay - El retraso entre cada letra en milisegundos.
  * @returns {Promise<void>} - Una promesa que se resuelve cuando la animación termina.
  */
-export function animarTexto(text, delay = 50) {
+
+export function animarTexto(text, delay = 32) {
   return new Promise(resolve => {
+    if (typingState?.timeout) clearTimeout(typingState.timeout);
     texto_pantalla.innerText = '';
     let i = 0;
-    if (typingTimeout) clearTimeout(typingTimeout);
+
+    const state = {
+      timeout: null,
+      finish: () => {
+        if (typingState !== state) return;
+        clearTimeout(state.timeout);
+        texto_pantalla.innerText = text;
+        typingState = null;
+        resolve();
+      },
+    };
+    typingState = state;
 
     function type() {
+      if (typingState !== state) return;
       if (i < text.length) {
         texto_pantalla.innerText += text.charAt(i);
         i++;
-        typingTimeout = setTimeout(type, delay);
+        state.timeout = setTimeout(type, delay);
       } else {
-        resolve();
+        state.finish();
       }
     }
     type();
   });
 }
+
+// Tocar la caja de texto lo muestra entero al momento, sin esperar letra a letra.
+texto_pantalla.addEventListener('pointerdown', () => typingState?.finish());
 
 /**
  * Habilita o deshabilita los botones de control (Luchar, Huir).
@@ -61,10 +92,203 @@ export function toggleControls(enabled) {
  * Reproduce un efecto de sonido.
  * @param {string} soundFile - La ruta al archivo de audio.
  */
-export function playSoundEffect(soundFile) {
+export function playSoundEffect(soundFile, volume = 0.2, playbackRate = 1) {
   const audio = new Audio(soundFile);
-  audio.volume = 0.2; // Volumen más bajo para no solapar la música
-  audio.play();
+  audio.volume = volume; // Volumen más bajo para no solapar la música
+  audio.playbackRate = playbackRate;
+  audio.play().catch(() => {});
+  return audio;
+}
+
+/**
+ * Reproduce el grito de un Pokémon.
+ * @param {object} pokemon - El Pokémon cuyo grito se quiere reproducir.
+ * @param {number} playbackRate - Velocidad de reproducción (más grave al desmayarse).
+ */
+export function reproducirLlanto(pokemon, playbackRate = 1) {
+  if (!pokemon?.llanto) return;
+  playSoundEffect(pokemon.llanto, 0.22, playbackRate);
+}
+
+/**
+ * Sacude la pantalla principal (impactos fuertes y críticos).
+ * @param {number} intensidad - Multiplicador de la fuerza de la sacudida.
+ */
+export function sacudirPantalla(intensidad = 1) {
+  if (!pantalla || reducedMotion) return;
+  const fuerza = 4 * intensidad;
+  pantalla.animate(
+    [
+      { transform: 'translate(0, 0)' },
+      { transform: `translate(${fuerza}px, ${-fuerza / 2}px)` },
+      { transform: `translate(${-fuerza}px, ${fuerza / 3}px)` },
+      { transform: `translate(${fuerza / 2}px, ${fuerza / 4}px)` },
+      { transform: 'translate(0, 0)' },
+    ],
+    { duration: 190, easing: 'ease-out' }
+  );
+}
+
+/**
+ * Muestra el número de daño flotando sobre el Pokémon golpeado.
+ * @param {HTMLElement} sprite - El sprite del defensor.
+ * @param {number} dano - La cantidad de daño infligida.
+ * @param {object} resultado - Resultado del ataque (crítico, efectividad).
+ */
+export function mostrarNumeroDano(sprite, dano, resultado = {}) {
+  const rect = sprite.getBoundingClientRect();
+  const el = document.createElement('span');
+  el.className =
+    'damage-number' +
+    (resultado.critico
+      ? ' damage-number--crit'
+      : resultado.efectividad > 1
+        ? ' damage-number--super'
+        : resultado.efectividad < 1 && resultado.efectividad > 0
+          ? ' damage-number--weak'
+          : '');
+  el.textContent = `-${dano}`;
+  el.style.left = `${rect.left + rect.width / 2}px`;
+  el.style.top = `${rect.top + rect.height / 3}px`;
+  document.body.appendChild(el);
+
+  const subida = resultado.critico ? 76 : 52;
+  el.animate(
+    [
+      { transform: 'translate(-50%, -50%) scale(0.6)', opacity: 0 },
+      { transform: 'translate(-50%, -110%) scale(1.18)', opacity: 1, offset: 0.25 },
+      { transform: `translate(-50%, calc(-50% - ${subida}px)) scale(1)`, opacity: 0 },
+    ],
+    { duration: resultado.critico ? 900 : 720, easing: 'ease-out' }
+  ).onfinish = () => el.remove();
+}
+
+/**
+ * Explosión de partículas sobre el sprite golpeado, tintadas por el tipo del movimiento.
+ * @param {HTMLElement} sprite - El sprite que recibe el impacto.
+ * @param {string} tipo - El tipo del movimiento usado.
+ * @param {number} cantidad - Número de partículas.
+ */
+export function lanzarParticulasImpacto(sprite, tipo, cantidad = 12) {
+  if (reducedMotion) return;
+  const rect = sprite.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const color = TYPE_COLORS[tipo] || '#ffffff';
+
+  for (let i = 0; i < cantidad; i++) {
+    const particle = document.createElement('span');
+    particle.className = 'particle-impact';
+    const size = 4 + Math.random() * 7;
+    particle.style.width = `${size}px`;
+    particle.style.height = `${size}px`;
+    particle.style.left = `${cx}px`;
+    particle.style.top = `${cy}px`;
+    particle.style.background = i % 3 === 0 ? '#ffffff' : color;
+    particle.style.color = color;
+    document.body.appendChild(particle);
+
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 28 + Math.random() * 70;
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance + 16;
+
+    particle.animate(
+      [
+        { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+        {
+          transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.2)`,
+          opacity: 0,
+        },
+      ],
+      { duration: 420 + Math.random() * 280, easing: 'ease-out' }
+    ).onfinish = () => particle.remove();
+  }
+}
+
+/**
+ * Lanza el proyectil de un ataque especial desde el atacante hasta el defensor.
+ * La promesa se resuelve cuando el proyectil llega a su destino.
+ * @param {string} tipoAtaque - El tipo del ataque (ej. 'fire').
+ * @param {HTMLElement} spriteOrigen - El sprite del atacante.
+ * @param {HTMLElement} spriteDestino - El sprite del defensor.
+ */
+export function lanzarProyectil(tipoAtaque, spriteOrigen, spriteDestino) {
+  return new Promise((resolve) => {
+    if (reducedMotion) {
+      resolve();
+      return;
+    }
+
+    const origen = spriteOrigen.getBoundingClientRect();
+    const destino = spriteDestino.getBoundingClientRect();
+    const startX = origen.left + origen.width / 2;
+    const startY = origen.top + origen.height / 2;
+    const dx = destino.left + destino.width / 2 - startX;
+    const dy = destino.top + destino.height / 2 - startY;
+
+    // Esfera de energía del color del tipo (los SVG de ataque_especial son
+    // olas anchas pensadas para el haz antiguo, no iconos de proyectil).
+    const color = TYPE_COLORS[tipoAtaque] || '#ffffff';
+    const orb = document.createElement('span');
+    orb.className = 'projectile';
+    orb.style.left = `${startX}px`;
+    orb.style.top = `${startY}px`;
+    orb.style.background = `radial-gradient(circle at 35% 35%, #ffffff 0%, ${color} 48%, ${color} 100%)`;
+    orb.style.boxShadow = `0 0 18px 4px ${color}, 0 0 44px 12px ${color}66`;
+    document.body.appendChild(orb);
+
+    let finished = false;
+    const terminar = () => {
+      if (finished) return;
+      finished = true;
+      clearInterval(trailInterval);
+      orb.remove();
+      resolve();
+    };
+
+    // Estela: puntitos que quedan donde va pasando la esfera
+    const trailInterval = setInterval(() => {
+      const rect = orb.getBoundingClientRect();
+      if (!rect.width) return;
+      const dot = document.createElement('span');
+      dot.className = 'projectile-trail';
+      const size = 7 + Math.random() * 8;
+      dot.style.width = `${size}px`;
+      dot.style.height = `${size}px`;
+      dot.style.left = `${rect.left + rect.width / 2}px`;
+      dot.style.top = `${rect.top + rect.height / 2}px`;
+      dot.style.background = color;
+      dot.style.boxShadow = `0 0 10px 2px ${color}`;
+      document.body.appendChild(dot);
+      dot.animate(
+        [
+          { transform: 'translate(-50%, -50%) scale(1)', opacity: 0.85 },
+          { transform: 'translate(-50%, -50%) scale(0.3)', opacity: 0 },
+        ],
+        { duration: 320, easing: 'ease-out' }
+      ).onfinish = () => dot.remove();
+      setTimeout(() => dot.remove(), 400);
+    }, 45);
+
+    orb.animate(
+      [
+        { transform: 'translate(-50%, -50%) scale(0.55)', opacity: 0.5 },
+        {
+          transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${dy * 0.55 - 36}px)) scale(1.15)`,
+          opacity: 1,
+          offset: 0.55,
+        },
+        {
+          transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.95)`,
+          opacity: 0.95,
+        },
+      ],
+      { duration: 620, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)' }
+    ).onfinish = terminar;
+
+    setTimeout(terminar, 720);
+  });
 }
 
 /**
@@ -98,14 +322,33 @@ export function reproducirAnimacionAtaque(tipoAtaque, attackerRole) {
 export async function mostrarMensajeEfectividad(efectividad) {
   if (efectividad > 1) {
     await animarTexto("¡Es súper efectivo!");
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await new Promise(resolve => setTimeout(resolve, 450));
   } else if (efectividad < 1 && efectividad > 0) {
     await animarTexto("No es muy efectivo...");
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await new Promise(resolve => setTimeout(resolve, 450));
   } else if (efectividad === 0) {
     await animarTexto("No tiene efecto...");
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await new Promise(resolve => setTimeout(resolve, 450));
   }
+}
+
+/**
+ * Anima el contador de vida del jugador hacia su valor actual.
+ * @param {number} objetivo - La vida a la que debe llegar el contador.
+ */
+function animarVidaTexto(objetivo) {
+  if (hpAnimacionId) cancelAnimationFrame(hpAnimacionId);
+  const inicio = hpJugadorMostrado ?? objetivo;
+  const inicioTiempo = performance.now();
+  const duracion = 450;
+
+  const paso = (ahora) => {
+    const progreso = Math.min((ahora - inicioTiempo) / duracion, 1);
+    hpJugadorMostrado = Math.round(inicio + (objetivo - inicio) * progreso);
+    vida_jugador_texto.textContent = hpJugadorMostrado;
+    if (progreso < 1) hpAnimacionId = requestAnimationFrame(paso);
+  };
+  hpAnimacionId = requestAnimationFrame(paso);
 }
 
 /**
@@ -116,15 +359,17 @@ export function actualizarUI() {
   const enemigo = getEnemigo();
   if (!jugador || !enemigo) return;
 
-  // Actualizar texto de vida
-  vida_jugador_texto.textContent = jugador.hp;
+  // Actualizar texto de vida (animado)
+  animarVidaTexto(jugador.hp);
 
-  // Actualizar barras de vida
+  // Actualizar barras de vida, con la estela marcando el daño recibido
   const porcentajeVidaJugador = (jugador.hp / jugador.maxHp) * 100;
   barra_vida_jugador.style.width = `${porcentajeVidaJugador}%`;
+  if (barra_vida_jugador_ghost) barra_vida_jugador_ghost.style.width = `${porcentajeVidaJugador}%`;
 
   const porcentajeVidaEnemigo = (enemigo.hp / enemigo.maxHp) * 100;
   barra_vida_enemigo.style.width = `${porcentajeVidaEnemigo}%`;
+  if (barra_vida_enemigo_ghost) barra_vida_enemigo_ghost.style.width = `${porcentajeVidaEnemigo}%`;
 
   // Cambiar color de la barra de vida según el porcentaje
   [barra_vida_jugador, barra_vida_enemigo].forEach((barra, index) => {
@@ -151,8 +396,10 @@ export async function setupUIForBattle() {
   // 1. Ocultar sprites con la clase 'sprite-hidden' y limpiar animaciones
   pokemon_jugador_sprite.classList.add('sprite-hidden');
   pokemon_enemigo_sprite.classList.add('sprite-hidden');
-  pokemon_jugador_sprite.classList.remove('slide-down-scale-out', 'slide-in-left', 'slide-in-right');
-  pokemon_enemigo_sprite.classList.remove('slide-down-scale-out', 'slide-in-left', 'slide-in-right');
+  pokemon_jugador_sprite.classList.remove('slide-down-scale-out', 'slide-in-left', 'slide-in-right', 'attack_animation', 'attack_animation_enemy', 'recive_dmg', 'dodge');
+  pokemon_enemigo_sprite.classList.remove('slide-down-scale-out', 'slide-in-left', 'slide-in-right', 'attack_animation', 'attack_animation_enemy', 'recive_dmg', 'dodge');
+  pokemon_jugador_sprite.style.removeProperty('--knock-x');
+  pokemon_enemigo_sprite.style.removeProperty('--knock-x');
   
   // Actualizar nombres y vida
   pokemon_enemigo_nombre.textContent = enemigo.nombre;
@@ -163,6 +410,14 @@ export async function setupUIForBattle() {
   // Resetear barras de vida
   barra_vida_jugador.style.width = '100%';
   barra_vida_enemigo.style.width = '100%';
+  if (hpAnimacionId) cancelAnimationFrame(hpAnimacionId);
+  hpJugadorMostrado = jugador.hp;
+  [barra_vida_jugador_ghost, barra_vida_enemigo_ghost].forEach((ghost) => {
+    if (!ghost) return;
+    ghost.style.transition = 'none';
+    ghost.style.width = '100%';
+    requestAnimationFrame(() => { ghost.style.transition = ''; });
+  });
   barra_vida_jugador.style.backgroundColor = 'var(--vida-verde)';
   barra_vida_enemigo.style.backgroundColor = 'var(--vida-verde)';
 
@@ -199,6 +454,10 @@ export async function setupUIForBattle() {
   // 6. Aplicar animación de entrada
   pokemon_jugador_sprite.classList.add('slide-in-left');
   pokemon_enemigo_sprite.classList.add('slide-in-right');
+
+  // Gritos de entrada, escalonados
+  setTimeout(() => reproducirLlanto(jugador), 250);
+  setTimeout(() => reproducirLlanto(enemigo), 550);
 
   toggleControls(true);
   setIsBattleOver(false);

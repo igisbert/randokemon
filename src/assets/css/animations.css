@@ -29,6 +29,16 @@
   animation: slide-in-right 0.8s ease-out forwards;
 }
 
+/* Respiración en reposo de los sprites */
+@keyframes idle-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-7px);
+  }
+}
+
 .tracking-in-expand {
   -webkit-animation: tracking-in-expand 0.7s cubic-bezier(0.215, 0.61, 0.355, 1)
     both;
@@ -719,23 +729,42 @@
 }
 
 .recive_dmg {
-  -webkit-animation: recive_dmg 0.25s infinite both;
-  animation: recive_dmg 0.1s 4 both;
+  animation: recive_dmg 0.35s ease-out both;
+}
+
+.dodge {
+  animation: dodge 0.28s ease-out both;
+}
+
+@keyframes dodge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  40% {
+    transform: translateX(var(--knock-x, 24px));
+  }
 }
 
 .attack_animation {
+  --attack-x: 18px;
   animation: attack_animation 0.3s ease-in-out;
+}
+
+/* El enemigo embiste hacia la izquierda, hacia su rival */
+.attack_animation_enemy {
+  --attack-x: -18px;
 }
 
 @keyframes attack_animation {
   0% {
-    transform: translateX(0);
+    transform: translateX(0) scale(1);
   }
   50% {
-    transform: translateX(10px); /* Mueve el sprite 10px hacia adelante */
+    transform: translateX(var(--attack-x)) scale(1.04);
   }
   100% {
-    transform: translateX(0); /* Vuelve a la posición original */
+    transform: translateX(0) scale(1);
   }
 }
 
@@ -987,23 +1016,37 @@
 }
 
 @keyframes recive_dmg {
-  /**ANIMACION RECIBIR DAÑO**/
+  /**ANIMACION RECIBIR DAÑO: empuje lateral y destello**/
   0%,
   100% {
     opacity: 1;
+    filter: brightness(1);
+    transform: translateX(0);
   }
-  50% {
-    opacity: 0.4;
+  35% {
+    opacity: 0.45;
+    filter: brightness(2.3) saturate(0.3);
+    transform: translateX(var(--knock-x, 0px));
+  }
+  65% {
+    opacity: 0.8;
+    filter: brightness(1.5);
+    transform: translateX(calc(var(--knock-x, 0px) * 0.55));
   }
 }
 
 @keyframes slide-down-scale-out {
   0% {
     transform: translateY(0) scale(1);
+    filter: grayscale(0) brightness(1);
     opacity: 1;
+  }
+  55% {
+    filter: grayscale(0.7) brightness(0.7);
   }
   100% {
     transform: translateY(60%) scale(0);
+    filter: grayscale(1) brightness(0.55);
     opacity: 0;
   }
 }

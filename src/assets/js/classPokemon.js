@@ -28,6 +28,7 @@ export default class Pokemon {
       back_shiny: pokemonData.sprite_back_shiny,
     }
     this.shiny = pokemonData.shiny
+    this.llanto = pokemonData.llanto || null
   }
 
   /**

@@ -9,7 +9,11 @@ import {
   pokemon_enemigo_sprite,
   animarTexto,
   mostrarMensajeEfectividad,
-  reproducirAnimacionAtaque,
+  mostrarNumeroDano,
+  lanzarParticulasImpacto,
+  lanzarProyectil,
+  sacudirPantalla,
+  reproducirLlanto,
   playSoundEffect,
   actualizarUI,
   toggleControls,
@@ -18,78 +22,118 @@ import { COMBATE_MOVE } from "./constants.js"
 import { iniciar } from "/main.js"
 import { SetAttacksToMenu } from "./display_menu.js"
 
+const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
 async function realizarAtaque(atacante, defensor, movimiento) {
   const rolAtacante = atacante === getJugador() ? "player" : "enemy"
   const spriteAtacante =
     rolAtacante === "player" ? pokemon_jugador_sprite : pokemon_enemigo_sprite
   const spriteDefensor =
     rolAtacante === "player" ? pokemon_enemigo_sprite : pokemon_jugador_sprite
+  // Dirección de empuje del defensor: se aleja del atacante
+  const knockDefensor = rolAtacante === "player" ? "16px" : "-16px"
 
   // 1. Calcular el resultado del ataque (antes de animaciones)
   const resultadoAtaque = atacante.atacar(defensor, movimiento)
   await animarTexto(`${atacante.nombre} usó ${movimiento.nombre}!`)
 
+  // Esquiva visual para fallos e inmunidades
+  const esquivar = async () => {
+    spriteDefensor.style.setProperty("--knock-x", rolAtacante === "player" ? "28px" : "-28px")
+    spriteDefensor.classList.add("dodge")
+    await esperar(280)
+    spriteDefensor.classList.remove("dodge")
+    spriteDefensor.style.removeProperty("--knock-x")
+  }
+
   if (resultadoAtaque.efectividad === 0) {
+    const esquiva = esquivar()
     await mostrarMensajeEfectividad(0)
+    await esquiva
     return false
   }
 
   if (resultadoAtaque.fallo) {
+    const esquiva = esquivar()
     await animarTexto("¡El ataque ha fallado!")
-    return false // El ataque falló, no hay más acciones en este ataque
+    await esquiva
+    return false
   }
 
-  // Si el ataque no falló, proceder con animaciones y daño
-  // 1. Animación de ataque y sonido
+  // El momento del impacto: daño, reacción, partículas y UI a la vez
+  const aplicarImpacto = async () => {
+    defensor.recibirDano(resultadoAtaque.dano)
+    mostrarNumeroDano(spriteDefensor, resultadoAtaque.dano, resultadoAtaque)
+    lanzarParticulasImpacto(
+      spriteDefensor,
+      movimiento.tipo,
+      resultadoAtaque.critico || resultadoAtaque.efectividad > 1 ? 16 : 11
+    )
+    spriteDefensor.style.setProperty("--knock-x", knockDefensor)
+    spriteDefensor.classList.add("recive_dmg")
+    if (resultadoAtaque.critico || resultadoAtaque.efectividad > 1) {
+      sacudirPantalla(resultadoAtaque.critico ? 1.5 : 1)
+    }
+    actualizarUI()
+    await esperar(360)
+    spriteDefensor.classList.remove("recive_dmg")
+    spriteDefensor.style.removeProperty("--knock-x")
+  }
+
+  // 2. Acción del atacante hasta conectar con el objetivo
+  spriteAtacante.classList.add("attack_animation")
+  if (rolAtacante === "enemy") spriteAtacante.classList.add("attack_animation_enemy")
+  setTimeout(() => {
+    spriteAtacante.classList.remove("attack_animation", "attack_animation_enemy")
+  }, 340)
+
   if (movimiento.tipo_dano === "physical") {
     playSoundEffect("/audio/phisic.mp3")
-    spriteAtacante.classList.add("attack_animation")
-    await new Promise((resolve) => setTimeout(resolve, 300))
-    spriteAtacante.classList.remove("attack_animation")
+    await esperar(170)
   } else {
     const specialSounds = ["/audio/special.mp3", "/audio/special2.mp3"]
     const randomSpecialSound =
       specialSounds[Math.floor(Math.random() * specialSounds.length)]
     playSoundEffect(randomSpecialSound)
-    reproducirAnimacionAtaque(movimiento.tipo, rolAtacante)
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    await lanzarProyectil(movimiento.tipo, spriteAtacante, spriteDefensor)
   }
 
-  // 2. Aplicar daño (ahora que sabemos que no falló)
-  defensor.recibirDano(resultadoAtaque.dano)
+  // 3. Impacto
+  await aplicarImpacto()
 
+  // 4. Mensajes de crítico y efectividad (ya con el daño aplicado en pantalla)
   if (resultadoAtaque.critico) {
     await animarTexto("¡Golpe crítico!")
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    await esperar(300)
   }
   await mostrarMensajeEfectividad(resultadoAtaque.efectividad)
 
-  // 3. Daño de retroceso para "Combate"
+  // 5. Daño de retroceso para "Combate"
   if (movimiento === COMBATE_MOVE) {
     const recoilDamage = Math.floor(atacante.maxHp / 4)
     atacante.recibirDano(recoilDamage)
     await animarTexto(`${atacante.nombre} recibió daño de retroceso!`)
-    // Animación de daño para el jugador
+    lanzarParticulasImpacto(spriteAtacante, "normal", 8)
+    spriteAtacante.style.setProperty(
+      "--knock-x",
+      rolAtacante === "player" ? "-14px" : "14px"
+    )
     spriteAtacante.classList.add("recive_dmg")
-    await new Promise((resolve) => setTimeout(resolve, 400))
+    actualizarUI()
+    await esperar(340)
     spriteAtacante.classList.remove("recive_dmg")
+    spriteAtacante.style.removeProperty("--knock-x")
   }
 
-  // 4. Animación de daño para el defensor
-  spriteDefensor.classList.add("recive_dmg")
-  await new Promise((resolve) => setTimeout(resolve, 400))
-  spriteDefensor.classList.remove("recive_dmg")
-
-  // 5. Actualizar UI y esperar animación de la barra de vida
   vibrate(resultadoAtaque.critico)
   actualizarUI()
-
-  await new Promise((resolve) => setTimeout(resolve, 500))
+  await esperar(250)
 
   // 6. Comprobar si el defensor fue derrotado
   if (defensor.hp <= 0) {
+    reproducirLlanto(defensor, 0.65)
     spriteDefensor.classList.add("slide-down-scale-out")
-    await new Promise((resolve) => setTimeout(resolve, 1200))
+    await esperar(950)
     await animarTexto(`${defensor.nombre} ha sido derrotado!`)
     setIsBattleOver(true)
     if (defensor === getEnemigo()) {
@@ -97,8 +141,24 @@ async function realizarAtaque(atacante, defensor, movimiento) {
     } else {
       await animarTexto("¡Has perdido el combate!")
     }
-    setTimeout(iniciar, 2000)
+    setTimeout(iniciar, 1600)
     return true // Indicar que la batalla terminó
+  }
+
+  // 7. El atacante pudo derrotarse a sí mismo con el retroceso de Combate
+  if (atacante.hp <= 0) {
+    reproducirLlanto(atacante, 0.65)
+    spriteAtacante.classList.add("slide-down-scale-out")
+    await esperar(950)
+    await animarTexto(`${atacante.nombre} ha sido derrotado!`)
+    setIsBattleOver(true)
+    if (atacante === getEnemigo()) {
+      await animarTexto("¡Has ganado el combate!")
+    } else {
+      await animarTexto("¡Has perdido el combate!")
+    }
+    setTimeout(iniciar, 1600)
+    return true
   }
 
   return false // Indicar que la batalla continúa
@@ -116,89 +176,50 @@ export async function ejecutarTurno(movimiento) {
   const jugador = getJugador()
   const enemigo = getEnemigo()
 
-  // Determinar movimientos
+  // Determinar movimientos (siempre al azar entre los que tienen PP)
   const jugadorSinPP = jugador.movimientos.every((move) => move.pp <= 0)
   const movimientoJugador = jugadorSinPP ? COMBATE_MOVE : movimiento
 
-  const enemigoSinPP = enemigo.movimientos.every((move) => move.pp <= 0)
-  const ataqueEnemigo = enemigoSinPP
-    ? COMBATE_MOVE
-    : enemigo.movimientos[
-        Math.floor(Math.random() * enemigo.movimientos.length)
-      ]
+  const movimientosEnemigo = enemigo.movimientos.filter((move) => move.pp > 0)
+  const ataqueEnemigo = movimientosEnemigo.length
+    ? movimientosEnemigo[Math.floor(Math.random() * movimientosEnemigo.length)]
+    : COMBATE_MOVE
 
-  // Determinar el orden de ataque
-  let primero, segundo
-  if (jugador.velocidad > enemigo.velocidad) {
-    primero = {
-      atacante: jugador,
-      defensor: enemigo,
-      movimiento: movimientoJugador,
+  // Determinar el orden de ataque: prioridad, luego velocidad, luego azar
+  const acciones = [
+    { atacante: jugador, defensor: enemigo, movimiento: movimientoJugador },
+    { atacante: enemigo, defensor: jugador, movimiento: ataqueEnemigo },
+  ]
+  acciones.sort((a, b) => {
+    const prioridad = (b.movimiento.prioridad ?? 0) - (a.movimiento.prioridad ?? 0)
+    if (prioridad !== 0) return prioridad
+    if (a.atacante.velocidad !== b.atacante.velocidad) {
+      return b.atacante.velocidad - a.atacante.velocidad
     }
-    segundo = {
-      atacante: enemigo,
-      defensor: jugador,
-      movimiento: ataqueEnemigo,
-    }
-  } else if (enemigo.velocidad > jugador.velocidad) {
-    primero = {
-      atacante: enemigo,
-      defensor: jugador,
-      movimiento: ataqueEnemigo,
-    }
-    segundo = {
-      atacante: jugador,
-      defensor: enemigo,
-      movimiento: movimientoJugador,
-    }
-  } else {
-    // Empate de velocidad
-    if (Math.random() < 0.5) {
-      primero = {
-        atacante: jugador,
-        defensor: enemigo,
-        movimiento: movimientoJugador,
-      }
-      segundo = {
-        atacante: enemigo,
-        defensor: jugador,
-        movimiento: ataqueEnemigo,
-      }
-    } else {
-      primero = {
-        atacante: enemigo,
-        defensor: jugador,
-        movimiento: ataqueEnemigo,
-      }
-      segundo = {
-        atacante: jugador,
-        defensor: enemigo,
-        movimiento: movimientoJugador,
-      }
-    }
-  }
+    return Math.random() - 0.5
+  })
 
   // Ejecutar primer ataque
   let batallaTerminada = await realizarAtaque(
-    primero.atacante,
-    primero.defensor,
-    primero.movimiento
+    acciones[0].atacante,
+    acciones[0].defensor,
+    acciones[0].movimiento
   )
   if (batallaTerminada) return
 
-  // Pausa entre turnos
-  await new Promise((resolve) => setTimeout(resolve, 1500))
+  // Pausa entre ataques
+  await esperar(650)
 
   // Ejecutar segundo ataque
   batallaTerminada = await realizarAtaque(
-    segundo.atacante,
-    segundo.defensor,
-    segundo.movimiento
+    acciones[1].atacante,
+    acciones[1].defensor,
+    acciones[1].movimiento
   )
   if (batallaTerminada) return
 
   // Habilitar controles para el siguiente turno
-  await new Promise((resolve) => setTimeout(resolve, 1500))
+  await esperar(550)
   actualizarUI()
   SetAttacksToMenu(jugador.movimientos, ejecutarTurno)
   toggleControls(true)

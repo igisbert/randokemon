@@ -4,6 +4,7 @@ export const COMBATE_MOVE = {
   tipo: 'normal', // Tipo normal
   pp: 1, // Se usa una vez por turno, no se agota
   tipo_dano: 'physical', // Combate es físico
+  prioridad: 0,
 };
 
 export const TIPO_ATAQUE_MAP = {
