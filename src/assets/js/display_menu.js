@@ -1,3 +1,5 @@
+import { COMBATE_MOVE } from "./constants.js";
+
 const tiposPokemon = {
   normal: 'Normal',
   fire: 'Fuego',
@@ -54,7 +56,11 @@ export function SetAttacksToMenu(moves, onAttackSelected) {
   // Limpiamos el contenedor por si había ataques de un Pokémon anterior
   container.innerHTML = '';
 
-  moves.forEach(move => {
+  // Sin PP en ningún movimiento, el menú se queda solo con Combate,
+  // como el Struggle de los juegos originales.
+  const movimientosVisibles = moves.every((move) => move.pp <= 0) ? [COMBATE_MOVE] : moves;
+
+  movimientosVisibles.forEach(move => {
     const card = document.createElement('div');
     card.classList.add('pokemon-attack');
 
@@ -67,7 +73,7 @@ export function SetAttacksToMenu(moves, onAttackSelected) {
       <span class="attack-name">${move.nombre}</span>
       <span class="attack-details">
         <span class="attack-power">Potencia: ${move.poder || '??'}</span>
-        <span class="attack-uses">Usos: <span>${move.pp}</span></span>
+        <span class="attack-uses">Usos: <span>${move === COMBATE_MOVE ? '∞' : move.pp}</span></span>
       </span>
     `;
     attackButton.addEventListener('click', () => {
@@ -96,7 +102,7 @@ export function SetAttacksToMenu(moves, onAttackSelected) {
     infoButton.innerHTML = `
       <span class="attack-tooltip">
         ${tiposPokemon[move.tipo] || '???'} / ${tipoDanoTexto[move.tipo_dano] || '??'}<br />
-        Precisión: ${move.precision ?? '??'}
+        Precisión: ${move === COMBATE_MOVE ? '—' : (move.precision ?? '??')}
       </span>
     `;
     infoButton.addEventListener('click', (event) => {

@@ -604,17 +604,30 @@ export async function setupUIForBattle() {
 
   await animarTexto(`${jugador.nombre} VS ${enemigo.nombre}`);
 
-  // 2. Esperar a que las imágenes se carguen
-  const cargaJugador = new Promise(resolve => {
-    pokemon_jugador_sprite.onload = () => resolve();
-    pokemon_jugador_sprite.onerror = () => resolve(); // No bloquear en caso de error
-    pokemon_jugador_sprite.src = jugador.shiny ? jugador.sprites.back_shiny : jugador.sprites.back;
+  // 2. Esperar a que las imágenes se carguen.
+  // Si la imagen deseada ya está cargada (misma especie que el combate
+  // anterior), se resuelve al momento en vez de esperar un 'load' que
+  // puede no repetirse y dejaría la partida colgada.
+  const cargarSprite = (img, url) => new Promise(resolve => {
+    if (!url) {
+      resolve();
+      return;
+    }
+    const destino = new URL(url, window.location.href).href;
+    if ((img.currentSrc || img.src) === destino && img.complete && img.naturalWidth > 0) {
+      resolve();
+      return;
+    }
+    img.onload = () => resolve();
+    img.onerror = () => resolve(); // No bloquear en caso de error
+    img.src = url;
   });
-  const cargaEnemigo = new Promise(resolve => {
-    pokemon_enemigo_sprite.onload = () => resolve();
-    pokemon_enemigo_sprite.onerror = () => resolve(); // No bloquear en caso de error
-    pokemon_enemigo_sprite.src = enemigo.sprites.front;
-  });
+
+  const urlJugador = jugador.shiny
+    ? (jugador.sprites.back_shiny || jugador.sprites.back)
+    : jugador.sprites.back;
+  const cargaJugador = cargarSprite(pokemon_jugador_sprite, urlJugador);
+  const cargaEnemigo = cargarSprite(pokemon_enemigo_sprite, enemigo.sprites.front);
 
   await Promise.all([cargaJugador, cargaEnemigo]);
 
