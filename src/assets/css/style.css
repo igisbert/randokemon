@@ -450,6 +450,61 @@ body {
     left: 0;
     bottom: 0%;
   }
+
+  /* Pantallas cortas/apaisadas: el menú ocupa casi todo el alto (cabecera
+     fija y tarjetas con scroll) en vez de quedar fuera de la pantalla */
+  @media (orientation: landscape) and (max-height: 500px) {
+    top: 8px;
+    bottom: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .menu_movimientos_header {
+      flex: none;
+      padding: 6px 8px;
+
+      .nombre {
+        font-size: 1.25rem;
+      }
+
+      .close-button img {
+        width: 1.6rem;
+      }
+    }
+
+    .menu_movimientos_body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    /* Tarjetas compactas para que entren las cuatro en el alto disponible */
+    .pokemon-attack {
+      flex: none;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+    }
+
+    .type-circle {
+      min-width: 30px;
+    }
+
+    .attack-name {
+      font-size: 1.05rem;
+    }
+
+    .attack-details {
+      margin-top: 2px;
+    }
+
+    .attack-power,
+    .attack-uses {
+      font-size: 0.8rem;
+    }
+  }
 }
 
 .menu_movimientos_header {
