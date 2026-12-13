@@ -102,10 +102,14 @@ export function SetAttacksToMenu(moves, onAttackSelected) {
       const alreadyOpen = infoButton.classList.contains('show-tooltip');
       // Cerrar los demás tooltips abiertos
       container.querySelectorAll('.icon.show-tooltip').forEach((other) => {
-        other.classList.remove('show-tooltip');
+        other.classList.remove('show-tooltip', 'tooltip-above');
         other.setAttribute('aria-expanded', 'false');
       });
       if (!alreadyOpen) {
+        // Si no hay hueco debajo en la pantalla, el tooltip se abre hacia arriba
+        const rect = infoButton.getBoundingClientRect();
+        const espacioDebajo = window.innerHeight - rect.bottom;
+        infoButton.classList.toggle('tooltip-above', espacioDebajo < 96);
         infoButton.classList.add('show-tooltip');
         infoButton.setAttribute('aria-expanded', 'true');
       }

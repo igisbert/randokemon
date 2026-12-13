@@ -570,31 +570,63 @@ body {
 }
 .icon span {
   position: absolute;
-  top: 60%;
-  margin-top: 10px;
-  padding: 0.85rem 1.2rem;
-  font-size: 1.1rem;
-  font-weight: 500;
+  left: 0;
+  top: calc(100% + 10px);
+  padding: 0.55rem 0.8rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   white-space: nowrap;
-  color: #000;
-  border-radius: 50px;
-  background-color: #cccccc;
-  box-shadow: 0 15px 35px rgba(50, 50, 93, 0.1), 0 5px 15px rgba(0, 0, 0, 0.07);
+  color: whitesmoke;
+  background-color: var(--navbar-color);
+  border: 3px solid whitesmoke;
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 rgb(15 20 54 / 0.55);
   pointer-events: none;
   -webkit-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
   user-select: none;
   opacity: 0;
-  transition: all 0.2s ease-in-out;
+  transform: translateY(4px) scale(0.96);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
   z-index: 1;
 }
+
+.icon span::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 16px;
+  width: 14px;
+  height: 14px;
+  background-color: var(--navbar-color);
+  border-left: 3px solid whitesmoke;
+  border-top: 3px solid whitesmoke;
+  transform: rotate(45deg);
+}
+
 .icon:hover span,
 .icon.show-tooltip span,
 .icon:focus-visible span {
-  top: 100%;
-  opacity: 0.95;
+  opacity: 0.98;
+  transform: translateY(0) scale(1);
   z-index: 30;
+}
+
+/* Cuando no cabe debajo (p. ej. el último ataque en móvil), se abre hacia arriba */
+.icon.tooltip-above span {
+  top: auto;
+  bottom: calc(100% + 10px);
+}
+
+.icon.tooltip-above span::before {
+  top: auto;
+  bottom: -9px;
+  transform: rotate(225deg);
 }
 
 .temporal {
