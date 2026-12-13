@@ -381,45 +381,51 @@ body {
   display: none;
 }
 
-/* From cssbuttons.io by @meermubashar */
+/* Botones principales, con el mismo estilo que las tarjetas de ataque */
 .btn {
-  width: 140px;
-  height: 45px;
-  font-size: 23px;
-  cursor: pointer;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: white;
+  flex: 1 1 0;
+  max-width: 200px;
+  min-width: 0;
+  height: 52px;
+  padding: 0 1rem;
+  font-family: inherit;
+  font-size: 1.15rem;
   font-weight: 700;
-  position: relative;
-  transition: all 0.5s;
-  z-index: 1;
-}
-
-.btn::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 5px;
-  height: 100%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: whitesmoke;
   background-color: var(--container-color);
-  z-index: -1;
-  transition: all 0.5s;
+  border: 4px solid var(--black);
+  border-radius: 12px;
+  box-shadow: 4px 4px 8px rgb(15 20 54 / 0.55);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
+    opacity 0.15s ease;
 }
 
 @media (hover: hover) {
-  .btn:hover::before {
-    width: 100%;
-  }
-
-  .btn:hover {
-    color: white;
+  .btn:hover:not(:disabled) {
+    background-color: var(--pokemon-attack-hover);
   }
 }
-.btn:active:before {
-  background: #b9b9b9;
+
+.btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 8px rgb(15 20 54 / 0.55);
+}
+
+.btn:focus-visible {
+  outline: 3px solid whitesmoke;
+  outline-offset: 3px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
 #menu_movimientos {
