@@ -843,6 +843,51 @@ body {
   pointer-events: none;
 }
 
+.beam {
+  position: fixed;
+  z-index: 10020;
+  height: 18px;
+  border-radius: 999px;
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.beam::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 35%;
+  height: 30%;
+  border-radius: inherit;
+  background: #fff;
+}
+
+.beam-impact {
+  position: fixed;
+  z-index: 10021;
+  width: 110px;
+  height: 110px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.chorro-drop {
+  position: fixed;
+  z-index: 10020;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.chorro-foco {
+  position: fixed;
+  z-index: 10019;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
 .particle-impact {
   position: fixed;
   z-index: 10021;

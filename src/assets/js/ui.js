@@ -213,7 +213,7 @@ export function lanzarParticulasImpacto(sprite, tipo, cantidad = 12) {
  * @param {HTMLElement} spriteOrigen - El sprite del atacante.
  * @param {HTMLElement} spriteDestino - El sprite del defensor.
  */
-export function lanzarProyectil(tipoAtaque, spriteOrigen, spriteDestino) {
+function efectoProyectil(tipoAtaque, spriteOrigen, spriteDestino) {
   return new Promise((resolve) => {
     if (reducedMotion) {
       resolve();
@@ -289,6 +289,179 @@ export function lanzarProyectil(tipoAtaque, spriteOrigen, spriteDestino) {
 
     setTimeout(terminar, 720);
   });
+}
+
+/**
+ * Haz de energía directo del atacante al defensor, con destello al impactar.
+ * @param {string} tipoAtaque - El tipo del ataque (solo da el color).
+ * @param {HTMLElement} spriteOrigen - El sprite del atacante.
+ * @param {HTMLElement} spriteDestino - El sprite del defensor.
+ */
+function efectoHaz(tipoAtaque, spriteOrigen, spriteDestino) {
+  return new Promise((resolve) => {
+    if (reducedMotion) {
+      resolve();
+      return;
+    }
+
+    const origen = spriteOrigen.getBoundingClientRect();
+    const destino = spriteDestino.getBoundingClientRect();
+    const startX = origen.left + origen.width / 2;
+    const startY = origen.top + origen.height / 2;
+    const endX = destino.left + destino.width / 2;
+    const endY = destino.top + destino.height / 2;
+    const dx = endX - startX;
+    const dy = endY - startY;
+    const distancia = Math.hypot(dx, dy);
+    const angulo = (Math.atan2(dy, dx) * 180) / Math.PI;
+    const color = TYPE_COLORS[tipoAtaque] || '#ffffff';
+
+    const beam = document.createElement('span');
+    beam.className = 'beam';
+    beam.style.left = `${startX}px`;
+    beam.style.top = `${startY - 9}px`;
+    beam.style.width = `${distancia}px`;
+    beam.style.background = `linear-gradient(90deg, transparent 0%, ${color} 12%, #ffffff 50%, ${color} 88%, transparent 100%)`;
+    beam.style.boxShadow = `0 0 18px 3px ${color}`;
+    document.body.appendChild(beam);
+
+    const impact = document.createElement('span');
+    impact.className = 'beam-impact';
+    impact.style.left = `${endX}px`;
+    impact.style.top = `${endY}px`;
+    impact.style.background = `radial-gradient(circle, #ffffff 0%, ${color} 45%, transparent 70%)`;
+    document.body.appendChild(impact);
+
+    let finished = false;
+    const terminar = () => {
+      if (finished) return;
+      finished = true;
+      beam.remove();
+      impact.remove();
+      resolve();
+    };
+
+    beam.animate(
+      [
+        { transform: `rotate(${angulo}deg) scaleY(0.15)`, opacity: 0 },
+        { transform: `rotate(${angulo}deg) scaleY(1)`, opacity: 1, offset: 0.18 },
+        { transform: `rotate(${angulo}deg) scaleY(0.72)`, opacity: 0.95, offset: 0.42 },
+        { transform: `rotate(${angulo}deg) scaleY(1.08)`, opacity: 1, offset: 0.62 },
+        { transform: `rotate(${angulo}deg) scaleY(0.4)`, opacity: 0 },
+      ],
+      { duration: 620, easing: 'ease-out' }
+    ).onfinish = terminar;
+
+    impact.animate(
+      [
+        { transform: 'translate(-50%, -50%) scale(0.4)', opacity: 0 },
+        { transform: 'translate(-50%, -50%) scale(0.4)', opacity: 0, offset: 0.55 },
+        { transform: 'translate(-50%, -50%) scale(1.35)', opacity: 0.95, offset: 0.78 },
+        { transform: 'translate(-50%, -50%) scale(1.8)', opacity: 0 },
+      ],
+      { duration: 620, easing: 'ease-out' }
+    );
+
+    setTimeout(terminar, 720);
+  });
+}
+
+/**
+ * Chorro continuo de partículas del atacante al defensor, con dispersión.
+ * @param {string} tipoAtaque - El tipo del ataque (solo da el color).
+ * @param {HTMLElement} spriteOrigen - El sprite del atacante.
+ * @param {HTMLElement} spriteDestino - El sprite del defensor.
+ */
+function efectoChorro(tipoAtaque, spriteOrigen, spriteDestino) {
+  return new Promise((resolve) => {
+    if (reducedMotion) {
+      resolve();
+      return;
+    }
+
+    const origen = spriteOrigen.getBoundingClientRect();
+    const destino = spriteDestino.getBoundingClientRect();
+    const startX = origen.left + origen.width / 2;
+    const startY = origen.top + origen.height / 2;
+    const dx = destino.left + destino.width / 2 - startX;
+    const dy = destino.top + destino.height / 2 - startY;
+    const distancia = Math.hypot(dx, dy) || 1;
+    const perpX = -dy / distancia;
+    const perpY = dx / distancia;
+    const color = TYPE_COLORS[tipoAtaque] || '#ffffff';
+
+    // Foco brillante en el origen del chorro
+    const foco = document.createElement('span');
+    foco.className = 'chorro-foco';
+    foco.style.left = `${startX}px`;
+    foco.style.top = `${startY}px`;
+    foco.style.background = `radial-gradient(circle, #ffffff 0%, ${color} 55%, transparent 72%)`;
+    document.body.appendChild(foco);
+    foco.animate(
+      [
+        { transform: 'translate(-50%, -50%) scale(0.6)', opacity: 0.95 },
+        { transform: 'translate(-50%, -50%) scale(1.15)', opacity: 0.8, offset: 0.4 },
+        { transform: 'translate(-50%, -50%) scale(0.7)', opacity: 0 },
+      ],
+      { duration: 560, easing: 'ease-out' }
+    ).onfinish = () => foco.remove();
+    setTimeout(() => foco.remove(), 650);
+
+    const lanzarGota = () => {
+      const drop = document.createElement('span');
+      drop.className = 'chorro-drop';
+      const size = 6 + Math.random() * 9;
+      drop.style.width = `${size}px`;
+      drop.style.height = `${size}px`;
+      drop.style.left = `${startX}px`;
+      drop.style.top = `${startY}px`;
+      drop.style.background = Math.random() < 0.3 ? '#ffffff' : color;
+      drop.style.boxShadow = `0 0 10px 2px ${color}`;
+      document.body.appendChild(drop);
+
+      const dispersion = (Math.random() - 0.5) * 96;
+      const endX = dx + (Math.random() - 0.5) * 30 + perpX * dispersion;
+      const endY = dy + (Math.random() - 0.5) * 30 + perpY * dispersion;
+
+      drop.animate(
+        [
+          { transform: 'translate(-50%, -50%) scale(0.6)', opacity: 0.95 },
+          {
+            transform: `translate(calc(-50% + ${endX * 0.55}px), calc(-50% + ${endY * 0.55 - 18}px)) scale(1)`,
+            opacity: 1,
+            offset: 0.55,
+          },
+          {
+            transform: `translate(calc(-50% + ${endX}px), calc(-50% + ${endY}px)) scale(0.75)`,
+            opacity: 0.85,
+          },
+        ],
+        { duration: 380 + Math.random() * 180, easing: 'ease-in' }
+      ).onfinish = () => drop.remove();
+      setTimeout(() => drop.remove(), 650);
+    };
+
+    lanzarGota();
+    const chorroInterval = setInterval(lanzarGota, 20);
+    setTimeout(() => {
+      clearInterval(chorroInterval);
+      resolve();
+    }, 700);
+  });
+}
+
+/**
+ * Reproduce un efecto de ataque especial elegido totalmente al azar,
+ * sin tener en cuenta el movimiento ni su tipo.
+ * La promesa se resuelve cuando el efecto llega al defensor.
+ * @param {string} tipoAtaque - El tipo del ataque (solo da el color).
+ * @param {HTMLElement} spriteOrigen - El sprite del atacante.
+ * @param {HTMLElement} spriteDestino - El sprite del defensor.
+ */
+export function lanzarProyectil(tipoAtaque, spriteOrigen, spriteDestino) {
+  const efectos = [efectoProyectil, efectoHaz, efectoChorro];
+  const efecto = efectos[Math.floor(Math.random() * efectos.length)];
+  return efecto(tipoAtaque, spriteOrigen, spriteDestino);
 }
 
 /**
