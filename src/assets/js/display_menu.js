@@ -31,6 +31,9 @@ const cerrar_menu_movimientos = document.getElementById("cerrar_menu_movimientos
 
 export function display_menu() {
   luchar.addEventListener("click", () => {
+    // Nunca abrir el menú sin ataques cargados (p. ej. durante la carga inicial)
+    if (luchar.disabled) return;
+    if (!menu_ataques.querySelector(".menu_movimientos_body")?.children.length) return;
     menu_ataques.classList.remove("hidden");
     menu_ataques.classList.toggle("slide-out");
     menu_ataques.classList.toggle("slide-in");

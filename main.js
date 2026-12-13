@@ -14,13 +14,15 @@ import { ejecutarTurno } from './src/assets/js/battle.js';
 
 // --- Initialization ---
 export const iniciar = async () => {
+  toggleControls(false);
   animarTexto('Buscando Pokémon...', 25);
   try {
     const pokemonData = await getPokemon();
     setJugador(new Pokemon(pokemonData[0]));
     setEnemigo(new Pokemon(pokemonData[1]));
-    await setupUIForBattle();
+    // Rellenar el menú ANTES de activar los controles al final del setup
     SetAttacksToMenu(getJugador().movimientos, ejecutarTurno);
+    await setupUIForBattle();
   } catch (error) {
     console.warn(error);
     await animarTexto('Sin conexión. Reintentando...');

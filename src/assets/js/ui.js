@@ -566,6 +566,14 @@ export async function setupUIForBattle() {
   const enemigo = getEnemigo();
   if (!jugador || !enemigo) return;
 
+  // Cerrar el menú de movimientos si quedaba abierto del combate anterior
+  const menu_movimientos = document.getElementById('menu_movimientos');
+  if (menu_movimientos) {
+    menu_movimientos.classList.add('hidden');
+    menu_movimientos.classList.remove('slide-in');
+    menu_movimientos.classList.add('slide-out');
+  }
+
   // 1. Ocultar sprites con la clase 'sprite-hidden' y limpiar animaciones
   pokemon_jugador_sprite.classList.add('sprite-hidden');
   pokemon_enemigo_sprite.classList.add('sprite-hidden');
