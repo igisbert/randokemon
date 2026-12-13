@@ -127,6 +127,14 @@ export default class Pokemon {
   }
 
   /**
+   * Cura HP sin pasarse de la vida máxima.
+   * @param {number} cantidad - La cantidad de HP a recuperar.
+   */
+  curarse(cantidad) {
+    this.hp = Math.min(this.maxHp, this.hp + cantidad)
+  }
+
+  /**
    * Descuenta 1 PP del movimiento usado.
    * @param {object} movimientoUsado - El objeto del movimiento que se acaba de usar.
    */

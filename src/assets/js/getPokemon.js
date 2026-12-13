@@ -93,7 +93,7 @@ async function generarMovimientos(lista) {
       if (seleccionados.length >= 4) break;
       // Solo movimientos que hacen daño
       if (!detalle || !(detalle.power > 0)) continue;
-      const { names, power, accuracy, type, priority, pp, damage_class } = detalle;
+      const { names, power, accuracy, type, priority, pp, damage_class, meta } = detalle;
       seleccionados.push({
         nombre:
           names?.find((name) => name.language.name === 'es')?.name ||
@@ -105,6 +105,7 @@ async function generarMovimientos(lista) {
         prioridad: priority,
         pp: pp,
         tipo_dano: damage_class.name,
+        drenaje: meta?.drain ?? 0,
       });
     }
   }

@@ -963,6 +963,11 @@ body {
   font-size: 1.45rem;
 }
 
+.damage-number--heal {
+  color: #5ee07a;
+  font-size: 2rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sprite,
   .spin,

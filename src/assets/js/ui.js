@@ -164,6 +164,30 @@ export function mostrarNumeroDano(sprite, dano, resultado = {}) {
 }
 
 /**
+ * Muestra la cantidad curada flotando sobre el Pokémon que se cura.
+ * @param {HTMLElement} sprite - El sprite del Pokémon curado.
+ * @param {number} cantidad - La cantidad de HP recuperada.
+ */
+export function mostrarNumeroCuracion(sprite, cantidad) {
+  const rect = sprite.getBoundingClientRect();
+  const el = document.createElement('span');
+  el.className = 'damage-number damage-number--heal';
+  el.textContent = `+${cantidad}`;
+  el.style.left = `${rect.left + rect.width / 2}px`;
+  el.style.top = `${rect.top + rect.height / 3}px`;
+  document.body.appendChild(el);
+
+  el.animate(
+    [
+      { transform: 'translate(-50%, -50%) scale(0.6)', opacity: 0 },
+      { transform: 'translate(-50%, -110%) scale(1.15)', opacity: 1, offset: 0.25 },
+      { transform: 'translate(-50%, calc(-50% - 44px)) scale(1)', opacity: 0 },
+    ],
+    { duration: 750, easing: 'ease-out' }
+  ).onfinish = () => el.remove();
+}
+
+/**
  * Explosión de partículas sobre el sprite golpeado, tintadas por el tipo del movimiento.
  * @param {HTMLElement} sprite - El sprite que recibe el impacto.
  * @param {string} tipo - El tipo del movimiento usado.

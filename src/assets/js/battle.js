@@ -10,6 +10,7 @@ import {
   animarTexto,
   mostrarMensajeEfectividad,
   mostrarNumeroDano,
+  mostrarNumeroCuracion,
   lanzarParticulasImpacto,
   lanzarProyectil,
   sacudirPantalla,
@@ -61,8 +62,11 @@ async function realizarAtaque(atacante, defensor, movimiento) {
   }
 
   // El momento del impacto: daño, reacción, partículas y UI a la vez
+  let danoReal = 0
   const aplicarImpacto = async () => {
+    const hpAntes = defensor.hp
     defensor.recibirDano(resultadoAtaque.dano)
+    danoReal = hpAntes - defensor.hp
     mostrarNumeroDano(spriteDefensor, resultadoAtaque.dano, resultadoAtaque)
     lanzarParticulasImpacto(
       spriteDefensor,
@@ -108,7 +112,7 @@ async function realizarAtaque(atacante, defensor, movimiento) {
   }
   await mostrarMensajeEfectividad(resultadoAtaque.efectividad)
 
-  // 5. Daño de retroceso para "Combate"
+  // 5. Retroceso de "Combate" y drenaje/retroceso del resto de movimientos
   if (movimiento === COMBATE_MOVE) {
     const recoilDamage = Math.floor(atacante.maxHp / 4)
     atacante.recibirDano(recoilDamage)
@@ -123,6 +127,35 @@ async function realizarAtaque(atacante, defensor, movimiento) {
     await esperar(340)
     spriteAtacante.classList.remove("recive_dmg")
     spriteAtacante.style.removeProperty("--knock-x")
+  } else if (movimiento.drenaje) {
+    if (movimiento.drenaje < 0) {
+      // Retroceso: porcentaje del daño realmente infligido
+      const retroceso = Math.floor((danoReal * Math.abs(movimiento.drenaje)) / 100)
+      if (retroceso > 0) {
+        atacante.recibirDano(retroceso)
+        await animarTexto(`${atacante.nombre} recibió daño de retroceso!`)
+        lanzarParticulasImpacto(spriteAtacante, movimiento.tipo, 8)
+        spriteAtacante.style.setProperty(
+          "--knock-x",
+          rolAtacante === "player" ? "-14px" : "14px"
+        )
+        spriteAtacante.classList.add("recive_dmg")
+        actualizarUI()
+        await esperar(340)
+        spriteAtacante.classList.remove("recive_dmg")
+        spriteAtacante.style.removeProperty("--knock-x")
+      }
+    } else {
+      // Drenaje: el atacante se cura un porcentaje del daño infligido
+      const hpAntesAtacante = atacante.hp
+      atacante.curarse(Math.floor((danoReal * movimiento.drenaje) / 100))
+      const curacion = atacante.hp - hpAntesAtacante
+      if (curacion > 0) {
+        mostrarNumeroCuracion(spriteAtacante, curacion)
+        actualizarUI()
+        await esperar(320)
+      }
+    }
   }
 
   vibrate(resultadoAtaque.critico)
